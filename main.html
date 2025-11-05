@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guidelines Viewer</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #ecf0f1;
+    }
+
+    .header {
+      background-color: #34495e;
+      color: white;
+      padding: 15px 20px;
+      text-align: center;
+      font-size: 1.5em;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: row;
+      height: calc(100vh - 70px);
+    }
+
+    .sidebar {
+      width: 220px;
+      background-color: #2c3e50;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .sidebar button {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px;
+      background-color: #34495e;
+      color: white;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .sidebar button:hover {
+      background-color: #1abc9c;
+    }
+
+    .content {
+      flex-grow: 1;
+      padding: 30px;
+      background-color: #ffffff;
+      margin: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      overflow-y: auto;
+    }
+
+    .option-buttons {
+      margin-top: 10px;
+    }
+
+    .option-buttons button {
+      margin-right: 10px;
+      padding: 8px 12px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .option-buttons button:hover {
+      background-color: #2980b9;
+    }
+
+    .steps {
+      margin-top: 15px;
+      padding-left: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .sidebar button {
+        flex: 1 1 auto;
+        margin: 5px;
+        text-align: center;
+      }
+
+      .content {
+        margin: 10px;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>Guidelines</h1>
+  </header>
+  <div class="container">
+    <aside class="sidebar">
+      <button onclick="showGuideline('coronaryAngiogram')">Coronary Angiogram</button>
+      <button onclick="showGuideline('guideline2')">Guideline 2</button>
+      <button onclick="showGuideline('guideline3')">Guideline 3</button>
+    </aside>
+    <main class="content">
+      <div id="guideline-content">
+        <h2>Welcome</h2>
+        <p>Select a guideline from the left to view its details.</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const guidelineTree = {
+      coronaryAngiogram: {
+        title: "Coronary Angiogram",
+        question: "Statseal?",
+        options: {
+          yes: {
+            question: "Was bleeding controlled?",
+            acknowledgment: "Statseal was used.",
+            options: {
+              yes: {
+                steps: [
+                  "Step 1: Monitor",
+                  "Step 2: Document",
+                  "Step 3: Discharge"
+                ],
+                acknowledgment: "Bleeding was controlled."
+              },
+              no: {
+                steps: [
+                  "Step 1: Apply pressure",
+                  "Step 2: Notify team",
+                  "Step 3: Reassess"
+                ],
+                acknowledgment: "Bleeding was not controlled."
+              }
+            }
+          },
+          no: {
+            steps: [
+              "Step 4: Manual pressure",
+              "Step 5: Observe",
+              "Step 6: Document"
+            ],
+            acknowledgment: "Statseal was not used."
+          }
+        }
+      },
+      guideline2: {
+        title: "Guideline 2",
+        question: "Use sterile gloves?",
+        options: {
+          yes: {
+            steps: [
+              "Step 1: Open sterile pack",
+              "Step 2: Don gloves",
+              "Step 3: Proceed with sterile technique"
+            ],
+            acknowledgment: "Sterile gloves were used."
+          },
+          no: {
+            steps: [
+              "Step 4: Use clean gloves",
+              "Step 5: Avoid sterile field",
+              "Step 6: Document deviation"
+            ],
+            acknowledgment: "Sterile gloves were not used."
+          }
+        }
+      },
+      guideline3: {
+        title: "Guideline 3",
+        question: "Is patient fasting?",
+        options: {
+          yes: {
+            steps: [
+              "Step 1: Confirm fasting duration",
+              "Step 2: Proceed with procedure",
+              "Step 3: Monitor vitals"
+            ],
+            acknowledgment: "Patient is fasting."
+          },
+          no: {
+            steps: [
+              "Step 4: Delay procedure",
+              "Step 5: Inform medical team",
+              "Step 6: Reschedule"
+            ],
+            acknowledgment: "Patient is not fasting."
+          }
+        }
+      }
+    };
+
+    function showGuideline(key) {
+      const container = document.getElementById("guideline-content");
+      container.innerHTML = `<h2>${guidelineTree[key].title}</h2>`;
+      renderNode(guidelineTree[key], container);
+    }
+
+    function renderNode(node, container) {
+      container.innerHTML = "";
+
+      if (node.steps) {
+        if (node.acknowledgment) {
+          container.innerHTML += `<p><strong>${node.acknowledgment}</strong></p>`;
+        }
+        container.innerHTML += `
+          <div class="steps">
+            ${node.steps.map(step => `<p>${step}</p>`).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML += `<p>${node.question}</p>`;
+      const buttonsContainer = document.createElement("div");
+      buttonsContainer.className = "option-buttons";
+      container.appendChild(buttonsContainer);
+
+      Object.keys(node.options).forEach(option => {
+        const button = document.createElement("button");
+        button.textContent = option.charAt(0).toUpperCase() + option.slice(1);
+        button.onclick = () => {
+          const nextNode = node.options[option];
+          renderNode(nextNode, container);
+        };
+        buttonsContainer.appendChild(button);
+      });
+
+      if (node.acknowledgment) {
+        container.innerHTML += `<p><strong>${node.acknowledgment}</strong></p>`;
+      }
+    }
+  </script>
+</body>
+</html>
